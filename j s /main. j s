@@ -1,0 +1,92 @@
+
+
+let students = [];
+
+document.getElementById("addBtn").addEventListener("click", function() {
+ let name = document.getElementById("studentName").value.trim();
+ let g1 = Number(document.getElementById("grade1").value);
+ let g2 = Number(document.getElementById("grade2").value);
+ let g3 = Number(document.getElementById("grade3").value);
+ let att = Number(document.getElementById("attendance").value);
+ let errorBox = document.getElementById("errorBox");
+
+ errorBox.classList.add("d-none");
+ errorBox.innerHTML = "";
+
+ if (name === "") {
+ errorBox.classList.remove("d-none");
+ errorBox.innerHTML = "من فضلك اكتب اسم الطالب";
+ return;
+ }
+ if (document.getElementById("grade1").value === "" || document.getElementById("grade2").value === "" || document.getElementById("grade3").value === "" || document.getElementById("attendance").value === "") {
+ errorBox.classList.remove("d-none");
+ errorBox.innerHTML = "من فضلك املأ كل الدرجات ونسبة الحضور";
+ return;
+ }
+ if (g1 < 0 || g1 > 100 || g2 < 0 || g2 > 100 || g3 < 0 || g3 > 100 || att < 0 || att > 100) {
+ errorBox.classList.remove("d-none");
+ errorBox.innerHTML = "الدرجات والحضور لازم تكون من 0 لـ 100";
+ return;
+ }
+
+ let avg = (g1 + g2 + g3) / 3;
+ students.push({ name: name, grades: [g1, g2, g3], attendance: att, avg: avg });
+
+ document.getElementById("studentName").value = "";
+ document.getElementById("grade1").value = "";
+ document.getElementById("grade2").value = "";
+ document.getElementById("grade3").value = "";
+ document.getElementById("attendance").value = "";
+
+ showStudents();
+});
+
+function showStudents() {
+ let div = document.getElementById("studentsListDiv");
+ if (students.length === 0) {
+ div.innerHTML = "<p class='text-muted'>لم يتم إضافة طلاب بعد</p>";
+ return;
+ }
+ let html = "<ul class='list-group'>";
+ students.forEach(function(s) {
+ let status = s.avg >= 50 ? "ناجح": "راسب";
+ let color = s.avg >= 50 ? "success": "danger";
+ html += "<li class='list-group-item d-flex justify-content-between'><span>" + s.name + " - درجات: " + s.grades.join(", ") + " - حضور: " + s.attendance + "%</span><span class='badge bg-" + color + "'>" + status + " - متوسط: " + s.avg.toFixed(1) + "</span></li>";
+ });
+ html += "</ul>";
+ div.innerHTML = html;
+}
+
+document.getElementById("mercyBtn").addEventListener("click", function() {
+ if (students.length === 0) {
+ document.getElementById("reportDiv").innerHTML = "مفيش طلاب لسه، ضيف طلاب الأول";
+ return;
+ }
+ let html = "<h6>تقرير لجنة الرأفة:</h6><ul class='list-group'>";
+ let passed = 0;
+ students.forEach(function(s) {
+ let finalGrades = s.grades.slice();
+ let mercyApplied = false;
+ let reason = "";
+
+ if (s.attendance >= 75) {
+ for (let i = 0; i < 3; i++) {
+ if (finalGrades[i] >= 45 && finalGrades[i] < 50) {
+ finalGrades[i] = 50;
+ mercyApplied = true;
+ }
+ }
+ if (mercyApplied) reason = "تم تطبيق الرأفة - حضوره " + s.attendance + "%";
+ } else {
+ reason = "لم تطبق الرأفة - حضوره أقل من 75%";
+ }
+
+ let finalAvg = (finalGrades[0] + finalGrades[1] + finalGrades[2]) / 3;
+ let finalStatus = finalAvg >= 50 ? "ناجح": "راسب";
+ if (finalStatus === "ناجح") passed++;
+
+ html += "<li class='list-group-item'><b>" + s.name + "</b><br>الدرجات بعد الرأفة: " + finalGrades.join(", ") + "<br>المتوسط: " + finalAvg.toFixed(1) + " - " + finalStatus + "<br><small>" + reason + "</small></li>";
+ });
+ html += "</ul><p class='mt-2'><b>عدد الناجحين: " + passed + " من " + students.length + "</b></p>";
+ document.getElementById("reportDiv").innerHTML = html;
+});
