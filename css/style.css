@@ -1,0 +1,31 @@
+
+body {
+ background-color: #;
+ font-family: 'Segoe UI', Tahoma, sans-serif;
+ direction: rtl;
+}
+
+.card {
+ border-radius: 15px;
+ border: none;
+ box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+h2 {
+ font-weight: 700;
+ color: #;
+}
+
+label {
+ font-weight: 600;
+}
+
+.btn {
+ border-radius: 10px;
+ font-weight: 600;
+}
+
+.list-group-item {
+ border-radius: 10px !important;
+ margin-bottom: 5px;
+}
